@@ -372,7 +372,7 @@
 
       <div class="card" id="att-card">
         <div class="card-title"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg> 領収書・請求書の添付</div>
-        <p class="att-hint" id="att-hint">PDFで届いた領収書や請求書を添付すると、経費精算のPDFと同じ月のフォルダに保存されます。写真も添付できます。</p>
+        <p class="att-hint" id="att-hint">PDF・写真の領収書や請求書を添付できます。同じ月のフォルダに保存されます。</p>
         <div id="att-form">
           <div class="att-row">
             <div><label for="att-date">日付</label><input type="date" id="att-date"></div>
@@ -1163,7 +1163,7 @@
     document.getElementById('att-form').hidden = readOnly;
     document.getElementById('att-hint').textContent = readOnly
       ? histYm + 'に添付したもの（前の月は見るだけです）'
-      : 'PDFで届いた領収書や請求書を添付すると、経費精算のPDFと同じ月のフォルダに保存されます。写真も添付できます。';
+      : 'PDF・写真の領収書や請求書を添付できます。同じ月のフォルダに保存されます。';
     var dateEl = document.getElementById('att-date');
     if (!dateEl.value) dateEl.value = ymd(new Date());
     var box = document.getElementById('att-list');
