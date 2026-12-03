@@ -47,7 +47,7 @@
     .page { display: none; }
     .page.active { display: block; }
 
-    .card { background: var(--sg-surface); border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: var(--sg-lift); }
+    .card { background: var(--sg-surface); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: var(--sg-lift); }
     .card-title { font-size: 11px; font-weight: bold; color: var(--sg-mute); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; }
 
     label { display: block; font-size: 12px; font-weight: bold; color: var(--sg-mute); margin-bottom: 6px; }
@@ -72,7 +72,7 @@
       font-size: 14px; font-weight: bold; color: var(--sg-mute); cursor: pointer; }
     .flow-chip.selected { border-color: var(--sg-primary); background: var(--sg-primary); color: var(--sg-on-primary); }   /* 項目の選択と同じ見た目 */
     .flow-hint { font-size: 12px; color: var(--sg-mute); margin-top: 6px; }
-    .exp-flow { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    .exp-flow { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
       background: var(--sg-sunk); color: var(--sg-ink2); }
     .exp-flow.unset { background: var(--sg-amber-tint); color: var(--sg-amber); }
     .exp-flow-sel { margin-top: 6px; font-size: 13px; padding: 6px 8px; border-radius: 8px; max-width: 100%; }
@@ -174,7 +174,7 @@
     .exp-edit label { display: block; font-size: 12px; color: var(--sg-mute); margin-bottom: 4px; }
     .exp-edit .full { grid-column: 1 / -1; }
     .exp-edit-btns { grid-column: 1 / -1; display: flex; gap: 8px; }
-    .exp-edit-btns button { flex: 1; min-height: 44px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .exp-edit-btns button { flex: 1; min-height: 44px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
     .exp-save { background: var(--sg-primary); color: var(--sg-on-primary); border: none; }
     .exp-cancel { background: var(--sg-surface); color: var(--sg-ink); border: 1px solid var(--sg-hair); }
     .exp-edit-msg { grid-column: 1 / -1; font-size: 13px; color: var(--sg-red); }
@@ -372,7 +372,7 @@
 
       <div class="card" id="att-card">
         <div class="card-title"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg> 領収書・請求書の添付</div>
-        <p class="att-hint" id="att-hint">PDFで届いた領収書や請求書を添付すると、経費精算のPDFと同じ月のフォルダに保存されます。写真も添付できます。</p>
+        <p class="att-hint" id="att-hint">PDF・写真の領収書や請求書を添付できます。同じ月のフォルダに保存されます。</p>
         <div id="att-form">
           <div class="att-row">
             <div><label for="att-date">日付</label><input type="date" id="att-date"></div>
@@ -811,12 +811,12 @@
       var flow   = document.getElementById('ri-flow-'+idx).value;
       if (!item || !date || !amount) {
         resultEl.className = 'error-msg';
-        resultEl.textContent = '領収書'+(idx+1)+'の項目・日付・金額を入力してください';
+        resultEl.textContent = '⚠️ 領収書'+(idx+1)+'の項目・日付・金額を入力してください';
         return;
       }
       if (!flow) {
         resultEl.className = 'error-msg';
-        resultEl.textContent = '領収書'+(idx+1)+'の商流を選んでください（会社の経費なら「なし」）';
+        resultEl.textContent = '⚠️ 領収書'+(idx+1)+'の商流を選んでください（会社の経費なら「なし」）';
         return;
       }
       toSend.push({ item: item, date: date, amount: amount, description: desc, flow: flow });
@@ -824,7 +824,7 @@
 
     if (toSend.length === 0) {
       resultEl.className = 'error-msg';
-      resultEl.textContent = '送信する項目を選択してください';
+      resultEl.textContent = '⚠️ 送信する項目を選択してください';
       return;
     }
 
@@ -867,12 +867,12 @@
     }];
     if (!data[0].item || !data[0].date || !data[0].amount) {
       resultEl.className = 'error-msg';
-      resultEl.textContent = '項目・日付・金額は必須です';
+      resultEl.textContent = '⚠️ 項目・日付・金額は必須です';
       return;
     }
     if (!data[0].flow) {
       resultEl.className = 'error-msg';
-      resultEl.textContent = '商流を選んでください（会社の経費なら「なし」）';
+      resultEl.textContent = '⚠️ 商流を選んでください（会社の経費なら「なし」）';
       return;
     }
     resultEl.className = '';
@@ -1139,7 +1139,7 @@
         document.getElementById('hdr-total').textContent = '¥0';
         nowYm = ym; SiegNav.cacheSet(cacheKey('info'), { yearMonth: ym }); SiegNav.cacheDel(cacheKey('exp'));   // 前回の内容も新しい月に
         document.getElementById('reset-result').style.color = 'var(--sg-green)';
-        document.getElementById('reset-result').textContent = '' + ym + ' にリセットしました';
+        document.getElementById('reset-result').textContent = '✅ ' + ym + ' にリセットしました';
       })
       .catch(function(err) {
         document.getElementById('reset-result').style.color = 'var(--sg-red)';
@@ -1163,7 +1163,7 @@
     document.getElementById('att-form').hidden = readOnly;
     document.getElementById('att-hint').textContent = readOnly
       ? histYm + 'に添付したもの（前の月は見るだけです）'
-      : 'PDFで届いた領収書や請求書を添付すると、経費精算のPDFと同じ月のフォルダに保存されます。写真も添付できます。';
+      : 'PDF・写真の領収書や請求書を添付できます。同じ月のフォルダに保存されます。';
     var dateEl = document.getElementById('att-date');
     if (!dateEl.value) dateEl.value = ymd(new Date());
     var box = document.getElementById('att-list');
@@ -1225,7 +1225,7 @@
           .catch(function(e) { throw new Error(file.name + '：' + e.message); });
       });
     }, Promise.resolve()).then(function() {
-      setAttMsg('' + saved + '件添付しました', 'var(--sg-green)');
+      setAttMsg('✅ ' + saved + '件添付しました', 'var(--sg-green)');
       document.getElementById('att-memo').value = '';
     }).catch(function(e) {
       setAttMsg('❌ ' + (saved ? saved + '件は添付しました。' : '') + e.message, 'var(--sg-red)');
@@ -1251,7 +1251,7 @@
     callApi('exportStaffPdfToDrive', { staffName: currentStaff }, 60000)
       .then(function(msg) {
         el.style.color = 'var(--sg-green)';
-        el.textContent = '' + msg;
+        el.textContent = '✅ ' + msg;
       })
       .catch(function(err) {
         el.style.color = 'var(--sg-red)';
