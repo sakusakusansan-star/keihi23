@@ -32,11 +32,7 @@
     }
     .ss-btn:active { background: var(--sg-amber); color: var(--sg-on-primary); }
     .ss-loading { color: rgba(255,255,255,0.6); font-size: 13px; text-align: center; }
-    .ss-retry-btn {
-      width: 100%; max-width: 320px; padding: 14px; margin-top: 14px;
-      background: var(--sg-amber); color: var(--sg-on-primary); border: none; border-radius: 12px;
-      font-size: 15px; font-weight: bold; cursor: pointer;
-    }
+    #ss-buttons .sg-err { width: 100%; max-width: 320px; text-align: left; }
 
 
     /* タブは画面の下（sieg-theme.css の .sg-tabbar） */
@@ -301,7 +297,7 @@
           <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="onFileSelected(this)">
           <input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="onFileSelected(this)">
           <div class="preview-wrap" id="preview-wrap">
-            <img id="preview-img" src="">
+            <img id="preview-img" src="" alt="選んだレシートの画像">
             <button class="preview-clear" onclick="clearImage()">✕</button>
           </div>
           <button class="btn-analyze" id="analyze-btn" onclick="analyzeReceipts()"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg> AIで一括読み取り</button>
@@ -478,7 +474,7 @@
       if (!json || !json.ok) throw new Error((json && json.error) || '不明なエラー');
       return json.data;
     }, function(err) {
-      if (err.maybeDone) {
+      if (err.maybeDone && !/^(get|list|analyze)/.test(action)) {   // 読むだけの操作には「処理が終わっているかも」を付けない
         err.message += '（サーバー側では処理が終わっている場合があります。もう一度送る前に「一覧」タブで確認してください）';
       }
       throw err;
@@ -543,9 +539,10 @@
         });
       })
       .catch(function(err) {
-        document.getElementById('ss-buttons').innerHTML =
-          '<div class="ss-loading">読み込みエラー: ' + esc(err.message) + '</div>' +
-          '<button class="ss-retry-btn" onclick="showStaffSelect()">再試行する</button>';
+        // ほかの画面と同じ形の案内（sieg-theme.css の .sg-err）
+        var box = document.getElementById('ss-buttons');
+        box.innerHTML = GasClient.errorHtml(err, '読み込めませんでした', 'もう一度読み込む');
+        box.querySelector('[data-sg-retry]').onclick = function() { showStaffSelect(); };
       });
   }
 
