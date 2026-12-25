@@ -793,10 +793,22 @@
     }
   }
 
+  // 先の日付・内容が空のものは、保存する前に一度たしかめる（まちがいなければ、そのまま保存できる）
+  function askOdd(list) {
+    var now = new Date(), today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2), odd = [];
+    list.forEach(function(x) {
+      var head = x.label ? x.label + '：' : '', d = String(x.date).split('-');
+      if (x.date > today) odd.push('・' + head + '日付が先の日です（' + Number(d[0]) + '年' + Number(d[1]) + '月' + Number(d[2]) + '日）');
+      if (!String(x.description || '').trim()) odd.push('・' + head + '内容が空です');
+    });
+    if (!odd.length) return Promise.resolve(true);
+    return SiegNav.confirm(odd.join('\n'), { title: 'このまま保存しますか？', ok: 'このまま保存', cancel: '直す' });
+  }
+
   function submitAll() {
     if (document.getElementById('btn-submit-all').disabled) return;   // 送信中
     var resultEl = document.getElementById('result');
-    var toSend = [];
+    var toSend = [], labels = [];
 
     for (var idx = 0; idx < analyzedItems.length; idx++) {
       var chk = document.getElementById('chk-'+idx);
@@ -817,6 +829,7 @@
         return;
       }
       toSend.push({ item: item, date: date, amount: amount, description: desc, flow: flow });
+      labels.push('領収書' + (idx + 1));
     }
 
     if (toSend.length === 0) {
@@ -825,7 +838,10 @@
       return;
     }
 
-    resultEl.className = '';
+    resultEl.className = ''; resultEl.textContent = '';
+    askOdd(toSend.map(function(x, i) { return { label: labels[i], date: x.date, description: x.description }; })).then(function(yes) { if (yes) sendAll(toSend, resultEl); });
+  }
+  function sendAll(toSend, resultEl) {
     resultEl.textContent = '送信中...';
     lockButton('btn-submit-all', true);
 
@@ -872,7 +888,10 @@
       resultEl.textContent = '⚠️ 商流を選んでください（会社の経費なら「なし」）';
       return;
     }
-    resultEl.className = '';
+    resultEl.className = ''; resultEl.textContent = '';
+    askOdd(data).then(function(yes) { if (yes) sendManual(data, resultEl); });
+  }
+  function sendManual(data, resultEl) {
     resultEl.textContent = '送信中...';
     lockButton('btn-submit-manual', true);
     callApi('saveExpenses', { staffName: currentStaff, dataList: data, requestId: GasClient.newId() })
@@ -1090,7 +1109,11 @@
     var msg = document.getElementById('ed-msg');
     if (!data.date || !(data.amount > 0)) { msg.textContent = '日付と金額を入れてください'; return; }
     if (!data.flow) { msg.textContent = '商流を選んでください（会社の経費なら「なし」）'; return; }
-    var btn = document.getElementById('ed-save');
+    askOdd([data]).then(function(yes) { if (yes) sendEdit(target, data); });
+  }
+  function sendEdit(target, data) {
+    var btn = document.getElementById('ed-save'), msg = document.getElementById('ed-msg');
+    if (!btn) return;
     btn.disabled = true; btn.textContent = '保存中…';
     // 削除と同じく、直す直前に最新の一覧を取り直して同じ経費の行を使う
     callApi('getExpenses', { staffName: currentStaff })
