@@ -71,6 +71,10 @@
     .exp-flow { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
       background: var(--sg-sunk); color: var(--sg-ink2); }
     .exp-flow.unset { background: var(--sg-amber-tint); color: var(--sg-amber); }
+    /* 一覧の小さい印：色を付けるのは「内容がまだ」だけ */
+    .exp-mark { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.6; white-space: nowrap; }
+    .exp-mark.todo { background: var(--sg-amber-tint); color: var(--sg-amber); }
+    .exp-mark.ahead { margin-left: 6px; background: var(--sg-sunk); color: var(--sg-mute); border: 1px solid var(--sg-hair); padding: 0 7px; }
     .exp-flow-sel { margin-top: 6px; font-size: 13px; padding: 6px 8px; border-radius: 8px; max-width: 100%; }
 
     .upload-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -198,7 +202,9 @@
     .att-item .d { flex: none; color: var(--sg-mute); font-weight: bold; min-width: 3.4em; }
     .att-item .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .att-item .n small { display: block; color: var(--sg-mute); font-size: 11px; }
-    .att-item button { flex: none; border: 0; background: none; color: var(--sg-mute); font-size: 18px; padding: 2px 8px; cursor: pointer; }
+    .att-item button { flex: none; border: 0; background: none; color: var(--sg-mute); font-size: 18px; padding: 2px 8px; cursor: pointer; position: relative; }
+    /* 印の大きさはそのまま、押せる範囲だけ 44px に */
+    .att-item button::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 
   
   /* ═══ 共通の見た目（sieg-theme.css）に合わせる ═══
@@ -1000,11 +1006,12 @@
       total += Number(e.amount) || 0;
       var cls = e.item || 'その他';
       var dateStr = e.date ? new Date(e.date).toLocaleDateString('ja-JP') : '—';
+      var noDesc = !String(e.description || '').trim(), ahead = !!e.date && ymd(e.date) > ymd(new Date());
       // 内容は手入力なので、記号（< や &）が入っても崩れないようエスケープする
       html += '<div class="expense-item ' + esc(cls) + '">';
       html += '<div><div class="exp-tag">' + esc(e.item || '—') + flowTag(e.flow) + '</div>';
-      html += '<div class="exp-desc">' + esc(e.description || '（内容なし）') + '</div>';
-      html += '<div class="exp-date">' + esc(dateStr) + '</div></div>';
+      html += '<div class="exp-desc">' + (noDesc ? '<span class="exp-mark todo">内容がまだ</span>' : esc(e.description)) + '</div>';
+      html += '<div class="exp-date">' + esc(dateStr) + (ahead ? '<span class="exp-mark ahead">先の日付</span>' : '') + '</div></div>';
       html += '<div><div class="exp-amount">¥' + (Number(e.amount) || 0).toLocaleString() + '</div>';
       html += '<div class="exp-actions"><button class="btn-edit" onclick="editExpense(' + i + ')">直す</button>';
       html += '<button class="btn-del" onclick="deleteExpense(' + i + ', this)">消す</button></div></div>';
